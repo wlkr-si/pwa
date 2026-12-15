@@ -33,12 +33,12 @@ self.addEventListener('fetch', (event) => {
       const cache = await caches.open(key);
       const cached = await cache.match(pathname);
       if (!cached) return fetch(request);
-      // A cold start can use the whole cached version immediately. The browser
-      // checks sw.js for the next version independently of this response.
-      if (request.mode !== 'navigate' || request.cache !== 'reload') return cached;
+      // Pull current menu guidance on navigation. Reuse images, fonts and
+      // versioned bundles immediately, including during an offline launch.
+      if (request.mode !== 'navigate') return cached;
       try {
-        const response = await fetch(request, { signal: AbortSignal.timeout(3500) });
-        return response.status >= 500 ? cached : response;
+        const response = await fetch(request, { signal: AbortSignal.timeout(2200) });
+        return response.ok ? response : cached;
       } catch {
         return cached;
       }

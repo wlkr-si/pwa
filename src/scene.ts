@@ -1,138 +1,176 @@
-import { type Platform, isAppleMobile, isMobile } from './device';
-import type { Guide } from './guide';
+import { type Platform, type Toolbar, browsers } from './device';
 import { type Icon, icon } from './icons';
 
-const statusBar = `<span class="statusbar"><span>9:41</span><svg width="66" height="14" viewBox="0 0 66 14" fill="currentColor">
-<rect x="0" y="8" width="3" height="4" rx=".7"/><rect x="4.3" y="6" width="3" height="6" rx=".7"/><rect x="8.6" y="3.6" width="3" height="8.4" rx=".7"/><rect x="12.9" y="1.2" width="3" height="10.8" rx=".7"/>
-<path d="M21 4Q29-3 37 4L35.3 5.9Q29-.1 22.7 5.9ZM24 7.4Q29 2.6 34 7.4l-1.7 1.8Q29 6.3 25.7 9.2ZM27 10.5Q29 8.3 31 10.5L29 13Z"/>
-<rect x="42.5" y="1.5" width="20" height="11" rx="3" fill="none" stroke="currentColor" opacity=".75"/><rect x="44" y="3" width="17" height="8" rx="1.7"/><rect x="64" y="5" width="1.5" height="4" rx=".7"/></svg></span>`;
+// All strings in these drawings come from the guide. The host's name and
+// hostname are added separately as text nodes when the picture is displayed.
+export type Frame = { label: string; title: string; note: string; art: string };
+export type Section = [Icon, string, string];
+export type Guide = {
+  title: string;
+  glance: string;
+  frames: Frame[];
+  help: Section[];
+  copy?: boolean;
+};
 
-const pointer = `<svg class="pointer" viewBox="0 0 144 88" fill="none">
-<path d="M139 4C133 47 94 76 57 66C41 61 42 44 56 44C83 44 63 83 7 76M22 61Q14 71 5 76Q14 82 26 84" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>`;
-
-const ring = (name: Icon) => `<span class="ring">${icon(name)}</span>`;
-const previewHost = () => (document.body.classList.contains('embed') ? 'website' : 'pwa.wlkr.si');
-const previewName = () => (document.body.classList.contains('embed') ? 'Web app' : 'PWA Guide');
-const identity = () =>
-  document.body.classList.contains('embed') ? icon('globe') : '<img src="/icon.svg" alt="">';
-
-function pageRow(label: string, glyph: Icon, selected = false) {
-  return `<span class="mock-row${selected ? ' selected' : ''}">${label}${icon(glyph)}</span>`;
+export function underline(text: string) {
+  return `<span class="pg-under">${text}<svg aria-hidden="true" viewBox="0 0 226 8" preserveAspectRatio="none"><path fill="currentColor" d="M1 5C52 0 174 -1 224 4C226 4 226 6 224 6C150 3 68 5 2 7Z"/></svg></span>`;
 }
 
-function apple(platform: Platform, index: number, menu?: 'pageMenu' | 'more' | 'share') {
-  const ipad = platform.device === 'ipad';
-  const chrome = platform.browser === 'chrome';
-  if (index === 0) {
-    if (menu) {
-      return `<span class="compact-tools"><span class="round-tool">${icon('left')}</span><span class="location">${menu === 'pageMenu' ? ring('pageMenu') : icon('page')}<span>${previewHost()}</span>${icon('refresh')}</span><span class="round-tool">${menu === 'more' ? ring('more') : icon('tabs')}</span></span>`;
-    }
-    if (ipad || chrome)
-      return `<span class="toolbar top-tools">${icon('left')}${icon('right')}<span class="location"><span>${previewHost()}</span>${ring('share')}</span>${icon(chrome ? 'more' : 'tabs')}</span>`;
-    return `<span class="toolbar safari-tools">
-      <span class="location">${icon('page')}<span>${previewHost()}</span>${icon('refresh')}</span>
-      <span class="tool-icons">${icon('left')}${icon('right')}${ring('share')}${icon('book')}${icon('tabs')}</span>
-    </span>`;
-  }
-  if (index === 1)
-    return `<span class="shade"></span><span class="mock-sheet">
-    <span class="handle"></span>
-    <span class="identity">${identity()}<span>${previewName()}<small>${previewHost()}</small></span>${icon('close')}</span>
-    <span class="mock-share-apps">${icon('message')}${icon('share')}${icon('book')}${icon('more')}</span>
-    ${pageRow('Add Bookmark to…', 'book')}${pageRow('Add to Favorites', 'star')}${pageRow('Find on Page', 'page')}${pageRow('Add to Home Screen', 'add', true)}
-  </span>`;
-  return `<span class="shade"></span><span class="mock-sheet confirm">
-    <span class="handle"></span><span class="confirm-title">${icon('close')}<b>Add to Home Screen</b><span class="add-now">Add</span></span>
-    <span class="identity">${identity()}<span>${previewName()}<small>https://${previewHost()}</small></span></span>
-    <span class="mock-row">Open as Web App<span class="switch"></span></span>
-  </span>`;
-}
+export const lead = (title: string, note: string) =>
+  `<div class="pg-lead"><h2 tabindex="-1">${title}</h2><p>${note}</p></div>`;
+export const connector = '<span aria-hidden="true" class="pg-connector"></span>';
+export const pill = (text: string) => `<b class="pg-add">${text}</b>`;
+export const finish = (label: string) => `<div class="pg-finish">${label}</div>`;
+export const picture = (label: string, art: string) =>
+  `<figure class="pg-picture"><figcaption>${label}</figcaption><div aria-hidden="true">${art}</div></figure>`;
 
-function droid({ browser }: Platform, index: number, chromeAction?: string) {
-  const samsung = browser === 'samsung';
-  const firefox = browser === 'firefox';
-  if (index === 0)
-    return `<span class="toolbar top-tools android-tools">${icon('home')}<span class="location">${icon('tune')}<span>${previewHost()}</span></span>${icon('tabs')}${ring(samsung ? 'download' : browser === 'edge' ? 'menu' : 'dots')}</span>`;
-  if (samsung && index === 2) return `<span class="homescreen-app">${identity()}${previewName()}</span>`;
-  if (index === 1 && !samsung) {
-    const action = firefox
-      ? 'Install'
-      : browser === 'chrome'
-        ? (chromeAction ?? 'Install and create shortcut')
-        : browser === 'edge'
-          ? 'Add to phone'
-          : 'Install app';
-    return `<span class="shade"></span><span class="android-menu">
-      ${pageRow('New tab', 'add')}${pageRow('Bookmarks', 'star')}${pageRow('Downloads', 'download')}${pageRow('Share', 'shareAndroid')}${pageRow(action, browser === 'chrome' ? 'phoneInstall' : 'install', true)}${pageRow('Settings', 'tune')}
-    </span>`;
-  }
-  return `<span class="shade"></span><span class="android-confirm"><b>${firefox ? 'Add to Home screen' : 'Install app'}</b><span class="identity">${identity()}<span>${previewName()}<small>${previewHost()}</small></span></span><span class="buttons">Cancel <span class="add-now">${firefox ? 'Add automatically' : 'Install'}</span></span></span>`;
+const tick = '<span class="pg-switch" role="img" aria-label="on"></span>';
+const address = '<span class="pg-domain" dir="auto"></span>';
+export const ring = (symbol: Icon) => `<span class="pg-target pg-ring">${icon(symbol)}</span>`;
+export function bar(start: string, end: string, middle = address, theme = '') {
+  return `<div class="pg-bar pg-card ${theme}">${start}<span>${middle}</span>${end}</div>`;
 }
-
-function computer({ browser }: Platform, index: number) {
-  const safari = browser === 'safari';
-  const firefox = browser === 'firefox';
-  const menu = safari
-    ? `<span class="mac-menu">Safari <span class="${index === 0 ? 'selected' : ''}">File</span> Edit View History</span>`
-    : '';
-  const address = `<span class="toolbar computer-tools"><span class="traffic"></span>${icon('left')}${icon('right')}<span class="location"><span>${previewHost()}</span>${!safari && index !== 2 ? ring('install') : icon('refresh')}</span>${icon(safari ? 'share' : 'dots')}</span>`;
-  if (safari && index === 1)
-    return `${menu + address}<span class="android-menu file-menu">${pageRow('New Window', 'tabs')}${pageRow('Save As…', 'download')}${pageRow('Add to Dock…', 'add', true)}</span>`;
-  if (index !== 2) return menu + address;
-  if (firefox)
-    return `${address}<span class="android-confirm">Pin to taskbar?<span class="buttons"><span class="add-now">Yes</span></span></span>`;
-  return `${menu + address}<span class="shade"></span><span class="android-confirm"><b>${safari ? 'Add to Dock' : 'Install app'}</b><span class="identity">${identity()}<span>${previewName()}<small>${previewHost()}</small></span></span><span class="buttons">Cancel <span class="add-now">${safari ? 'Add' : 'Install'}</span></span></span>`;
+export function row(symbol: Icon, label: string, selected = false) {
+  return `<span class="pg-row${selected ? ' pg-target' : ''}">${icon(symbol)}<span>${label}</span></span>`;
 }
+export const list = (rows: string, theme = '') => `<div class="pg-list pg-card ${theme}">${rows}</div>`;
+export const idBlock = `<div class="pg-id"><span class="pg-app-icon">${icon('globe')}</span><div><b data-app dir="auto"></b>${address}</div></div>`;
 
-function outside(platform: Platform, index: number) {
-  const inside = platform.browser === 'inapp';
-  if (index === 0 && inside)
-    return `<span class="toolbar top-tools">${icon('close')}<span class="location"><span>${previewHost()}</span></span>${ring('more')}</span>`;
-  if (index === 0 || (inside && index === 1))
-    return `<span class="shade"></span><span class="android-menu">
-    ${pageRow('Copy link', 'copy', index === 0)}${pageRow('Open in browser', 'external', index === 1)}
-  </span>`;
-  if (index === 1)
-    return `<span class="toolbar top-tools"><span class="location selected">${icon('lock')}<span>${previewHost()}</span></span></span>`;
-  if (isAppleMobile(platform.device)) return apple({ ...platform, browser: 'safari' }, 0);
-  return isMobile(platform.device)
-    ? droid({ ...platform, browser: 'chrome' }, 0)
-    : computer({ ...platform, browser: 'chrome' }, 0);
+function cell(symbol: Icon, label: string, active = false) {
+  return `<span class="pg-cell${active ? ' pg-target' : ''}"><span>${icon(symbol)}</span>${label}</span>`;
 }
-
-export function renderScene(button: HTMLButtonElement, platform: Platform, guide: Guide, index: number) {
-  const { device, browser } = platform;
-  const mobile = isMobile(device);
-  const kind =
-    device === 'ipad'
-      ? 'tablet'
-      : device === 'iphone'
-        ? 'iphone'
-        : device === 'android'
-          ? 'android'
-          : 'computer';
-  const atTop = device !== 'iphone' || browser === 'chrome' || guide.recovery;
-  const content = guide.recovery
-    ? outside(platform, index)
-    : !mobile
-      ? computer(platform, index)
-      : isAppleMobile(device)
-        ? apple(platform, index, guide.steps[0].menu)
-        : droid(platform, index, guide.steps[1].title);
-  button.className = `scene ${kind} step-${index + 1}${atTop ? ' top-focus' : ' bottom-focus'}${guide.recovery ? ' recovery' : ''}`;
-  if (guide.steps[0].menu) button.classList.add(guide.steps[0].menu);
-  button.setAttribute(
-    'aria-label',
-    index === 2 ? 'Replay the illustrated steps' : `Show picture for step ${index + 2}`,
+function actions(safari: boolean) {
+  return `<div class="pg-strip pg-card${safari ? '' : ' pg-dark'}">
+    ${cell('papers', 'Copy')}
+    ${safari ? cell('flag', 'Add to<br>Bookmarks') : cell('devices', 'Send to<br>your device')}
+    ${cell(safari ? 'glasses' : 'read', 'Add to<br>Reading List')}
+    ${cell('down', 'View More', true)}
+  </div>`;
+}
+function swipe() {
+  return list(
+    row('papers', 'Copy') +
+      row('glasses', 'Add to Reading List') +
+      row('book', 'Add Bookmark') +
+      `<span class="pg-swipe">${icon('up')}</span>`,
+    'pg-classic',
   );
-  button.innerHTML = `<span aria-hidden="true" class="case">
-    <span class="screen">
-      <span class="wallpaper"></span>
-      ${mobile ? statusBar : ''}
-      ${kind === 'iphone' || kind === 'android' ? '<span class="camera"></span><span class="indicator"></span>' : ''}
-      ${content}
-    </span>
-    ${index === 0 && !guide.recovery ? pointer : ''}
-    </span>`;
+}
+function confirm(older: boolean) {
+  return `<div class="pg-confirm pg-card${older ? ' pg-old' : ''}">
+    <div>${older ? 'Cancel' : icon('close')}<b>Add to Home Screen</b><span class="pg-target">${pill('Add')}</span></div>
+    ${idBlock}
+    ${older ? '' : `<div>Open as Web App ${tick}</div>`}
+  </div>`;
+}
+
+export type AppleLayout = { toolbar: Toolbar; sheet: 'automatic' | 'list' | 'compact'; classic: boolean };
+
+export function appleGuide({ device, browser }: Platform, layout: AppleLayout): Guide {
+  const safari = browser === 'safari';
+  const chrome = browser === 'chrome';
+  const { toolbar, sheet, classic } = layout;
+  const menu = safari && device === 'iphone' && toolbar !== 'share' ? toolbar : undefined;
+  const menuLabel = menu === 'pageMenu' ? 'Page Menu' : 'More';
+  const first = menu
+    ? `Can’t see it? Open ${icon(menu)} <b>${menuLabel}</b>.`
+    : safari || chrome
+      ? `In ${browsers[browser]}’s toolbar`
+      : `In ${browsers[browser]}’s toolbar or menu`;
+  const showList = sheet === 'list' || (classic && sheet === 'automatic');
+  const art = showList ? swipe() : actions(safari);
+  const ending = `${icon('add')} <b>Add to Home Screen</b> ${icon('arrow')} ${pill('Add')}`;
+  const glance =
+    lead(`Tap ${icon('share')} ${underline('Share')}`, first) +
+    connector +
+    picture(showList ? '<b>Swipe up</b> on the list' : 'Tap <b>View More</b> if shown', art) +
+    (showList ? '' : '<p class="pg-note">Already see the list? Swipe up.</p>') +
+    connector +
+    finish(ending) +
+    (classic ? '' : `<p class="pg-note pg-toggle">Open as Web App ${tick} if shown</p>`);
+
+  const frames: Frame[] = [];
+  if (menu) {
+    frames.push({
+      label: menuLabel,
+      title: `Open ${menuLabel}`,
+      note: 'Skip this if you see Share.',
+      art:
+        menu === 'pageMenu'
+          ? bar(icon('left'), icon('tabs'), ring('pageMenu') + address + icon('refresh'))
+          : bar(icon('left'), ring('more'), icon('page') + address + icon('refresh')),
+    });
+  }
+  const share = menu
+    ? list(row('share', 'Share', true) + row('flag', 'Add to Bookmarks') + row('book', 'Add Bookmark to…'))
+    : chrome
+      ? bar(ring('share'), icon('more'), address, 'pg-dark')
+      : safari && device === 'iphone'
+        ? `<div class="pg-safari pg-card">${icon('left')}${icon('right')}${ring('share')}${icon('book')}${icon('tabs')}</div>`
+        : bar(icon('left'), ring('share'));
+  frames.push(
+    {
+      label: 'Share',
+      title: 'Tap Share',
+      note: `Look for the square with the up arrow.`,
+      art: share,
+    },
+    {
+      label: showList ? 'Swipe up' : 'View More',
+      title: showList ? 'Swipe up' : 'Tap View More',
+      note: showList ? 'Slide the list up to see more actions.' : 'Skip this if the list is open.',
+      art,
+    },
+    {
+      label: 'Home Screen',
+      title: 'Add to Home Screen',
+      note: 'Swipe up to find the plus in a square.',
+      art: list(
+        row('star', 'Add to Favorites') +
+          row('page', 'Find on Page') +
+          row('add', 'Add to Home Screen', true),
+        classic ? 'pg-classic' : chrome ? 'pg-dark' : '',
+      ),
+    },
+    {
+      label: 'Add',
+      title: 'Tap Add',
+      note: classic ? 'Check the app name first.' : 'Leave Open as Web App on if shown.',
+      art: confirm(classic),
+    },
+    {
+      label: 'Open',
+      title: 'Open the app',
+      note: 'Find its icon on your Home Screen.',
+      art: '<div class="pg-launch"><span class="pg-app-icon pg-target"></span><b data-app dir="auto"></b></div>',
+    },
+  );
+  return {
+    title: 'Add to Home Screen',
+    glance,
+    frames,
+    help: [
+      [
+        'share',
+        'I can’t find Share',
+        `Look for ${icon('share')} in the browser toolbar. In Safari it may be inside ${icon('pageMenu')} Page Menu or ${icon('more')} More. Inside another app? Open this page in Safari first.`,
+      ],
+      [
+        'down',
+        'I don’t see View More',
+        `Look for ${icon('down')} near Copy. The ${icon('more')} More button shows sharing apps. If you already see a list, swipe up on it.`,
+      ],
+      [
+        'add',
+        'Add to Home Screen is missing',
+        'Use the browser’s Share button and swipe up on the list. If you see Edit Actions, open it and add the missing action. In another browser, try this page in Safari.',
+      ],
+      [
+        'check',
+        'I don’t see the switch',
+        'If there’s no Open as Web App switch, tap Add. Look for the new icon on your Home Screen.',
+      ],
+    ],
+  };
 }

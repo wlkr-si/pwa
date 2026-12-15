@@ -1,5 +1,17 @@
 // Only first-party template names reach these helpers. No URL or device strings are rendered.
 const strokes = {
+  arrow: 'M3 12h17m-7-7 7 7-7 7',
+  up: 'M12 21V3m-7 7 7-7 7 7',
+  play: 'M6 4l13 8-13 8Z',
+  pause: 'M6 4h4v16H6zM14 4h4v16h-4z',
+  previous: 'M5 5v14M19 5l-11 7 11 7z',
+  next: 'M19 5v14M5 5l11 7-11 7z',
+  devices: 'M2 15v-9Q2 4 4 4H17 M1 18h10M15 9H21Q22 9 22 10V19Q22 20 21 20H15Q14 20 14 19V10Q14 9 15 9',
+  glasses:
+    'M1.5 12h1M2.45 12a3.85 3.85 0 1 0 7.7 0 3.85 3.85 0 1 0-7.7 0M10.1 11.2q1.9-.8 3.8 0M13.85 12a3.85 3.85 0 1 0 7.7 0 3.85 3.85 0 1 0-7.7 0M21.5 12h1',
+  read: 'M2 7a5 5 0 1 1 10 0a5 5 0 1 1 -10 0M4 7h6M7 4v6M15 6H22M15 11H22M3 16H22M3 21H22',
+  papers: 'M9 2H15L20 7V17H16M15 2V7H20M4 8H11L15 12V22H4ZM11 8V12H15',
+  print: 'M6 8V3H18V8M6 17H2V9H22V17H18M6 14H18V21H6Z',
   left: 'm14.5 5-7 7 7 7',
   right: 'm9 5 7 7-7 7',
   down: 'm6 9 6 6 6-6',
@@ -22,6 +34,9 @@ const strokes = {
   tabs: 'M7 9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM3 16V5a2 2 0 0 1 2-2h11',
   refresh: 'M19.8 8A8.6 8.6 0 1 0 20 15m0-12v5h-5',
   page: 'M4 4h16v8H4zM4 16h16M4 20h16',
+  find: 'M18 11V7l-5-5H4v20h8m3-8a4 4 0 1 1-8 0 4 4 0 1 1 8 0Zm-1 3 6 5',
+  translate:
+    'M12 5H2v13h9L9 2H2v3m8 0h12v17H12l-1-4m4-9v1m-3 1h8m-3 0q-1 5-5 7m1-5q2 3 5 4M8 9a2.5 2.5 0 1 0 0 4v-2H6',
   shareAndroid:
     'M21 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm0 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM9 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm-.4-1.6 6.8-4m-6.8 7.2 6.8 4',
   home: 'M3 10 12 2l9 8v11h-6v-7H9v7H3z',

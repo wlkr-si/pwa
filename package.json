@@ -1,7 +1,7 @@
 {
   "name": "@wlkr-si/pwa",
   "version": "1.0.0",
-  "description": "An installable guide to adding web apps to your Home Screen.",
+  "description": "A drop-in install button and illustrated PWA guide for phones and computers.",
   "type": "module",
   "private": true,
   "engines": {
@@ -20,9 +20,16 @@
     "@biomejs/biome": "2.6.11",
     "@fontsource-variable/geist": "5.3.0",
     "esbuild": "0.28.2",
+    "fflate": "0.8.4",
     "qrcode": "1.5.4",
     "sharp": "0.35.6",
     "typescript": "6.0.3",
     "wrangler": "4.173.1"
+  },
+  "license": "MIT",
+  "homepage": "https://pwa.wlkr.si/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wlkr-si/pwa.git"
   }
 }

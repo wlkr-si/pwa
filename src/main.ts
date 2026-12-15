@@ -1,372 +1,251 @@
-import {
-  type Device,
-  type Toolbar,
-  safariToolbar,
-  type Browser,
-  type Platform,
-  browsers,
-  choices,
-  client,
-  detect,
-  devices,
-  displayMode,
-  hasLegacyChromeMenu,
-  isApp,
-  isMobile,
-} from './device';
-import { type Guide, instructions } from './guide';
-import { type Icon, icon, mark } from './icons';
-import { renderScene } from './scene';
+import { type Platform, browsers, devices, client, detect, isApp, isMobile } from './device';
+import { type Icon, icon } from './icons';
+import { installer } from './install';
+import { panel } from './panel';
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const button = (id: string) => get<HTMLButtonElement>(id);
-const detectClient = detect(client);
-const embed = document.body.classList.contains('embed');
-const actualMobile = isMobile(detectClient.device);
-const legacyChrome =
-  detectClient.device === 'android' && detectClient.browser === 'chrome' && hasLegacyChromeMenu(client);
-const example: Platform = { device: 'iphone', browser: 'safari' };
 const url = 'https://pwa.wlkr.si/';
-const device = get<HTMLSelectElement>('device');
-const browser = get<HTMLSelectElement>('browser');
-const scene = button('scene');
-let platform = actualMobile || embed ? detectClient : example;
-let toolbar: Toolbar =
-  detectClient.device === 'iphone' && detectClient.browser === 'safari' ? safariToolbar(client) : 'pageMenu';
-let guide: Guide;
-let current = 0;
-let completed = false;
-let pending = false;
-let manual = false;
-let latestPrompt: InstallEvent | undefined;
-let canUseInstall = !embed && window.top === window && typeof client.install === 'function';
-const deviceIcon = {
-  iphone: 'apple',
-  ipad: 'tablet',
-  android: 'android',
-  mac: 'apple',
-  windows: 'computer',
-  linux: 'computer',
-} as const;
+const native = installer();
+const device = detect(client).device;
+const mobile = isMobile(device);
+const guide = panel(get('guide'), {
+  surface: 'site',
+  name: 'PWA Guide',
+  domain: 'pwa.wlkr.si',
+  native,
+  report: (platform) => openDialog('contribute', platform),
+});
+document.body.classList.toggle('mobile', mobile);
+get('basic').hidden = true;
 
-interface InstallEvent extends Event {
-  prompt(): Promise<unknown>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+function show(manual = false) {
+  const welcome = !manual && native.done();
+  get('experience').hidden = welcome;
+  get('welcome').hidden = !welcome;
+  button('install-here').hidden = native.done();
+  button('install-here').disabled = native.pending();
+  get('install-label').textContent = device === 'mac' ? 'Install on this Mac' : 'Install on this computer';
+  if (!welcome) return;
+  get('welcome-title').textContent = isApp() ? 'You’re in the app!' : 'Open PWA Guide';
+  get('welcome-copy').textContent = isApp()
+    ? 'You opened a website just like an app.'
+    : mobile
+      ? 'Tap Add to home screen if asked, then open the orange parachute icon.'
+      : 'Look for the orange parachute in your apps.';
+  guide.reset();
 }
 
-if (!embed && window.top === window) {
-  window.addEventListener('beforeinstallprompt', (event) => {
-    if (isApp() || completed) return;
-    event.preventDefault();
-    latestPrompt = event as InstallEvent;
-    updateActions();
-  });
-  window.addEventListener('appinstalled', () => {
-    completed = true;
-    latestPrompt = undefined;
-    manual = false;
-    showPage(true);
-  });
-  displayMode.addEventListener?.('change', () => {
-    manual = false;
-    showPage(false);
-  });
-}
+native.changes.addEventListener('change', () => show());
+button('install-here').addEventListener('click', async () => {
+  if (native.available() && (await native.request()) !== 'manual') return;
+  guide.useDetectedDevice();
+  get('guide').scrollIntoView({ block: 'nearest' });
+});
+button('again').addEventListener('click', () => {
+  show(true);
+  get('guide').querySelector('button')?.focus();
+});
+show();
 
-for (const placeholder of document.querySelectorAll<HTMLElement>('[data-icon]')) {
-  placeholder.innerHTML = icon(placeholder.dataset.icon as Icon);
-  placeholder.setAttribute('aria-hidden', 'true');
+for (const target of document.querySelectorAll<HTMLElement>('[data-icon]')) {
+  target.innerHTML = icon(target.dataset.icon as Icon);
 }
-
-function openDialog(id: string) {
-  const dialog = get<HTMLDialogElement>(id);
-  const result = dialog.querySelector('.result');
-  if (result) result.textContent = '';
-  if (typeof dialog.showModal === 'function') dialog.showModal();
-  else {
-    dialog.setAttribute('open', '');
-    dialog.querySelector('button')?.focus();
+const reportDevice = get<HTMLInputElement>('report-device');
+const reportBrowser = get<HTMLInputElement>('report-browser');
+function updateReportLink() {
+  const target = new URL('https://github.com/wlkr-si/pwa/issues/new');
+  target.searchParams.set('template', 'screen.yml');
+  target.searchParams.set('device', reportDevice.value.trim());
+  target.searchParams.set('browser', reportBrowser.value.trim());
+  get<HTMLAnchorElement>('review-report').href = target.href;
+}
+reportDevice.addEventListener('input', updateReportLink);
+reportBrowser.addEventListener('input', updateReportLink);
+function openDialog(id: string, context: Platform = detect(client)) {
+  if (id === 'contribute') {
+    reportDevice.value = devices[context.device];
+    reportBrowser.value = browsers[context.browser];
+    get('report-text').hidden = true;
+    updateReportLink();
   }
+  const dialog = get<HTMLDialogElement>(id);
+  if (dialog.open) return;
+  if (typeof dialog.showModal === 'function') dialog.showModal();
+  else dialog.setAttribute('open', '');
+  if (id === 'embed') updateSnippet();
+  dialog.scrollTop = 0;
 }
-
-function dismissDialog(dialog: HTMLDialogElement) {
-  if (typeof dialog.close === 'function') dialog.close();
-  else dialog.removeAttribute('open');
-}
-
 for (const trigger of document.querySelectorAll<HTMLButtonElement>('[data-open]')) {
-  trigger.addEventListener('click', () => openDialog(trigger.dataset.open || 'help'));
+  trigger.addEventListener('click', () => openDialog(trigger.dataset.open || 'about'));
 }
 for (const dialog of document.querySelectorAll('dialog')) {
   const close = document.createElement('button');
   close.type = 'button';
-  close.className = 'close x';
+  close.className = 'x';
   close.setAttribute('aria-label', 'Close');
   close.innerHTML = icon('close');
-  dialog.prepend(close);
-  const dismiss = () => dismissDialog(dialog);
-  for (const control of dialog.querySelectorAll('.close')) control.addEventListener('click', dismiss);
-  dialog.addEventListener('click', (event) => {
-    if (event.target !== dialog) return;
+  if (dialog.id !== 'example') dialog.prepend(close);
+  const dismiss = () => {
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+  };
+  close.addEventListener('click', dismiss);
+  dialog.querySelector('[data-close]')?.addEventListener('click', dismiss);
+  dialog.addEventListener('click', (e) => {
+    if (e.target !== dialog) return;
     const rect = dialog.getBoundingClientRect();
-    if (
-      event.clientX < rect.left ||
-      event.clientX > rect.right ||
-      event.clientY < rect.top ||
-      event.clientY > rect.bottom
-    )
+    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom)
       dismiss();
   });
+  dialog.addEventListener('close', () => {
+    if (
+      (dialog.id === 'embed' && (location.hash === '#embed' || location.pathname === '/button')) ||
+      (dialog.id === 'contribute' && (location.hash === '#contribute' || location.pathname === '/contribute'))
+    )
+      history.replaceState(null, '', '/');
+  });
 }
 
-async function copy(text: string, output: HTMLElement, field?: HTMLTextAreaElement) {
+const example = get<HTMLDialogElement>('example');
+button('try-button').addEventListener('click', () => {
+  const demo = panel(get('try-panel'), {
+    surface: 'modal',
+    name: 'PWA Guide',
+    domain: 'pwa.wlkr.si',
+    initial: guide.current(),
+    preview: true,
+    close: () => example.close(),
+  });
+  example.addEventListener('close', demo.destroy, { once: true });
+  openDialog('example');
+});
+const mode = get<HTMLSelectElement>('mode');
+const snippet = get<HTMLTextAreaElement>('snippet');
+const result = get('embed').querySelector('.result') as HTMLElement;
+const pinned = get('pinned').dataset;
+function code(pin = false) {
+  const manual = mode.value === 'custom';
+  const path = pin ? url + pinned.path : mode.value === 'file' ? '/install.js' : `${url}v1/install.js`;
+  const integrity = pin ? ` integrity="${pinned.integrity}" crossorigin="anonymous"` : '';
+  if (mode.value === 'frame')
+    return `<iframe title="How to install this app" src="${url}embed" width="100%" height="600" loading="lazy" style="border:0" referrerpolicy="no-referrer"></iframe>`;
+  const trigger = manual ? '<button type="button" data-pwa-install>Install app</button>\n' : '';
+  return `${trigger}<script defer${manual ? ' data-manual' : ''} src="${path}"${integrity}${mode.value === 'file' ? '' : ' referrerpolicy="no-referrer"'}></script>`;
+}
+function updateSnippet() {
+  const how: Record<string, string> = {
+    button: 'Paste this where you want the button.',
+    custom: 'Add data-pwa-install to your button and load the script once.',
+    file: 'Save install.js in your site’s public folder, then paste this where you want the button.',
+    frame: 'Paste this where you want instructions. The browser menu handles installation.',
+  };
+  get('how').textContent = how[mode.value] ?? '';
+  snippet.value = code();
+  get('try-button').parentElement?.toggleAttribute('hidden', mode.value === 'frame');
+  fitSnippet();
+  button('copy-pin').hidden = mode.value === 'frame' || mode.value === 'file';
+  result.textContent = '';
+}
+function fitSnippet() {
+  if (!snippet.clientWidth) return;
+  snippet.rows = 2;
+  if (snippet.scrollHeight > snippet.clientHeight) {
+    const style = getComputedStyle(snippet);
+    const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    snippet.rows = Math.min(10, Math.ceil((snippet.scrollHeight - padding) / parseFloat(style.lineHeight)));
+  }
+  snippet.scrollTop = 0;
+}
+mode.addEventListener('change', updateSnippet);
+window.addEventListener('resize', fitSnippet);
+
+const feedback = new WeakMap<HTMLElement, number>();
+async function copy(text: string, trigger: HTMLElement, message: string) {
   try {
     await navigator.clipboard.writeText(text);
-    output.textContent = field ? 'Code copied.' : 'Link copied.';
+    clearTimeout(feedback.get(trigger));
+    const original = trigger.dataset.original || trigger.innerHTML;
+    trigger.dataset.original = original;
+    trigger.innerHTML = `${icon('check')}Copied`;
+    if (trigger.closest('#embed')) result.textContent = message;
+    feedback.set(
+      trigger,
+      window.setTimeout(() => {
+        trigger.innerHTML = original;
+        if (result.textContent === message) result.textContent = '';
+      }, 2200),
+    );
   } catch {
-    if (field) {
+    if (trigger.closest('#embed')) {
+      snippet.value = text;
+      fitSnippet();
+      snippet.focus();
+      snippet.select();
+      result.textContent = 'Choose Copy for the selected text.';
+    } else if (trigger.id === 'copy-report') {
+      const field = get<HTMLTextAreaElement>('report-text');
+      field.hidden = false;
+      field.value = text;
       field.focus();
       field.select();
-      output.textContent = 'Select Copy to copy the highlighted code.';
     } else {
-      output.textContent = `Copy this link manually — ${text}`;
+      openDialog('phone');
+      button('copy-address').textContent = 'pwa.wlkr.si';
     }
   }
 }
-for (const trigger of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
-  trigger.addEventListener('click', () => {
-    const field = trigger.dataset.copy === 'snippet' ? get<HTMLTextAreaElement>('snippet') : undefined;
-    const result = trigger.closest('dialog')?.querySelector<HTMLElement>('.result');
-    if (result) void copy(field?.value ?? url, result, field);
-  });
-}
-button('copy-address').addEventListener('click', () => {
-  void copy(url, get('notice'));
+button('copy-code').addEventListener('click', () => {
+  snippet.value = code();
+  fitSnippet();
+  void copy(snippet.value, button('copy-code'), 'Embed code copied.');
 });
-
-function setOptions<T extends string>(
-  select: HTMLSelectElement,
-  labels: Record<T, string>,
-  keys: readonly T[],
-  selected: T,
-) {
-  select.replaceChildren(...keys.map((key) => new Option(labels[key], key, false, key === selected)));
-}
-function setPlatform(next: Platform) {
-  platform = next;
-  const { device: d, browser: b } = platform;
-  guide = instructions(platform, embed, toolbar, legacyChrome);
-  get('layouts').hidden = d !== 'iphone' || b !== 'safari';
-  get('progress').textContent = '';
-  device.value = d;
-  setOptions(browser, browsers, choices[d], b);
-  get('device-icon').innerHTML = mark(deviceIcon[d]);
-  get('browser-icon').innerHTML = mark(b === 'other' ? 'globe' : b === 'inapp' ? 'message' : b);
-  get('device-name').textContent = devices[d];
-  get('browser-name').textContent = browsers[b];
-  const [topLine, underlined] = guide.title;
-  get('heading').innerHTML =
-    `${topLine} <span>${underlined}<svg aria-hidden="true" viewBox="0 0 348 16" preserveAspectRatio="none"><path d="M2 11Q147-5 329 5Q355 7 344 9C305 8 213 7 154 9C105 10 49 13 8 15Q-1 15 2 11" fill="currentColor"/></svg></span>`;
-  get('notice').textContent = '';
-  get('steps').replaceChildren(
-    ...guide.steps.map((step, i) => {
-      const li = document.createElement('li');
-      const choice = document.createElement(embed ? 'div' : 'button');
-      choice.className = 'step';
-      if (choice instanceof HTMLButtonElement) {
-        choice.type = 'button';
-        choice.setAttribute('aria-controls', 'scene');
-        choice.addEventListener('click', () => showStep(i, true));
-      }
-      const label = step.menu
-        ? step.title.replace('menu', `menu<span class="inline-icon">${icon(step.menu)}</span>`)
-        : step.title;
-      choice.innerHTML = `<span class="number" aria-hidden="true">${i + 1}</span><span class="instruction"><strong>${label}${step.icon ? `<span class="inline-icon">${icon(step.icon)}</span>` : ''}</strong><span class="hint">${step.hint}</span></span>`;
-      li.append(choice);
-      return li;
-    }),
-  );
-  get('help-copy').replaceChildren(
-    ...guide.help.map((line) => {
-      const p = document.createElement('p');
-      p.textContent = line;
-      return p;
-    }),
-  );
-  button('reset').textContent =
-    d === detectClient.device && b === detectClient.browser
-      ? 'Got it'
-      : `Use ${browsers[detectClient.browser]} on ${devices[detectClient.device]}`;
-  updateActions();
-  if (!embed) showStep(0, false);
-}
-
-function showStep(i: number, announce: boolean) {
-  current = (i + guide.steps.length) % guide.steps.length;
-  const items = get('steps').querySelectorAll('button');
-  items.forEach((item, index) => {
-    if (index === current) item.setAttribute('aria-current', 'step');
-    else item.removeAttribute('aria-current');
-  });
-  const step = guide.steps[current];
-  if (announce && step)
-    get('progress').textContent = `Picture ${current + 1} of 3. ${step.title}. ${step.hint}`;
-  const dots = get('controls').querySelector('.dots');
-  if (dots)
-    dots.innerHTML = guide.steps
-      .map((_, index) => (index === current ? '<i class="active"></i>' : '<i></i>'))
-      .join('');
-  renderScene(scene, platform, guide, current);
-}
-
-function updateActions() {
-  if (!guide) return;
-  const matches = platform.device === detectClient.device && platform.browser === detectClient.browser;
-  const offered =
-    !embed &&
-    !completed &&
-    !isApp() &&
-    !guide.recovery &&
-    matches &&
-    (pending || !!latestPrompt || canUseInstall);
-  get('intro-copy').textContent =
-    guide.intro ||
-    (embed
-      ? ''
-      : offered
-        ? 'Use the button or follow the steps below.'
-        : 'Try it with this guide. No app store needed.');
-  button('install').hidden = !offered;
-  button('install').disabled = pending;
-  button('copy-address').hidden = embed || !guide.recovery;
-  get('quick').hidden = button('install').hidden && button('copy-address').hidden;
-  if (embed) return;
-  button('phone-link').hidden = actualMobile;
-  button('share').hidden = !actualMobile && !isApp() && !completed;
-  button('desktop-install').hidden =
-    actualMobile || completed || isApp() || (!isMobile(platform.device) && matches);
-  get('desktop-label').textContent =
-    detectClient.device === 'mac' ? 'Install on this Mac' : 'Install on this computer';
-}
-
-function showPage(announce: boolean) {
-  const welcome = !embed && !manual && (isApp() || completed);
-  get('guide').hidden = welcome;
-  get('welcome').hidden = !welcome;
-  if (welcome) {
-    get('welcome-title').textContent = isApp() ? 'You’re in the app!' : 'PWA Guide is installed!';
-    get('welcome-copy').textContent = isApp()
-      ? 'You opened a website just like an app.'
-      : actualMobile
-        ? 'Look for the orange parachute on your Home Screen.'
-        : 'Look for the orange parachute in your apps.';
-    if (announce) get('welcome-title').focus();
-  }
-  updateActions();
-}
-
-async function install() {
-  if (pending || completed || isApp()) return;
-  const prompt = latestPrompt;
-  const notice = get('notice');
-  pending = true;
-  updateActions();
-  notice.textContent = 'Confirm in your browser to finish.';
-  try {
-    if (prompt) {
-      latestPrompt = undefined;
-      await prompt.prompt();
-      const choice = await prompt.userChoice;
-      if (!completed)
-        notice.textContent = choice.outcome === 'accepted' ? 'Finishing setup…' : 'Installation canceled.';
-    } else if (canUseInstall && client.install) {
-      await client.install();
-      completed = true;
-      showPage(true);
-    }
-  } catch {
-    if (!prompt) canUseInstall = false;
-    if (!completed) notice.textContent = 'You can still use the steps below.';
-  } finally {
-    pending = false;
-    if (notice.textContent && !completed) notice.focus();
-    updateActions();
-  }
-}
-
-setOptions(device, devices, Object.keys(devices) as Device[], platform.device);
-device.addEventListener('change', () => {
-  const d = device.value as Device;
-  setPlatform({
-    device: d,
-    browser: d === detectClient.device ? detectClient.browser : (choices[d][0] ?? 'other'),
-  });
-});
-browser.addEventListener('change', () =>
-  setPlatform({ device: platform.device, browser: browser.value as Browser }),
+button('copy-pin').addEventListener(
+  'click',
+  () => void copy(code(true), button('copy-pin'), 'Pinned script copied.'),
 );
-for (const option of document.querySelectorAll<HTMLButtonElement>('[data-layout]')) {
-  option.addEventListener('click', () => {
-    toolbar = option.dataset.layout as Toolbar;
-    dismissDialog(get<HTMLDialogElement>('help'));
-    setPlatform(platform);
-    const first = get('steps').querySelector<HTMLButtonElement>('button');
-    (first ?? device).focus();
-  });
+button('copy-ai').addEventListener('click', () => {
+  const task =
+    mode.value === 'frame'
+      ? 'Embed this responsive installation guide inside the app’s install help. Keep the app itself as the install target.'
+      : 'Add this PWA installation button to the app using the existing design. Load the classic script once in the document, outside any client-side rerender. Keep the host page as the app being installed. For an existing button use data-pwa-install on the button and data-manual on the script.';
+  const file = mode.value === 'file' ? ` Download ${url}install.js and serve it locally at /install.js.` : '';
+  const prompt = `${task}${file} Check HTTPS, the app’s web manifest, name, icons, start URL and standalone launch. Preserve existing setup. Show the prompt only after a tap. Verify on iPhone and Android, and tell me what you could not test.\n\n${code()}`;
+  void copy(prompt, button('copy-ai'), 'Prompt and code copied.');
+});
+for (const id of ['copy-address', 'copy-link'])
+  button(id).addEventListener('click', () => void copy(url, button(id), 'Link copied.'));
+button('copy-report').addEventListener('click', () => {
+  const template = [
+    'PWA Guide screen report',
+    `Device and OS — ${reportDevice.value.trim()}`,
+    `Browser and version — ${reportBrowser.value.trim()}`,
+    'Starting screen or toolbar — ',
+    'What I tapped, in order — ',
+    'What appeared next — ',
+    'What happened when I opened the icon — ',
+    'Optional screenshot — crop out all personal details first.',
+    'https://github.com/wlkr-si/pwa/issues/new?template=screen.yml',
+  ].join('\n');
+  void copy(template, button('copy-report'), 'Report template copied.');
+});
+function route() {
+  if (location.hash === '#embed' || location.pathname === '/button') openDialog('embed');
+  else if (location.hash === '#contribute' || location.pathname === '/contribute') openDialog('contribute');
 }
-button('reset').addEventListener('click', () => {
-  if (platform.device === detectClient.device && platform.browser === detectClient.browser) return;
-  setPlatform(detectClient);
-  device.focus();
-});
-scene.addEventListener('click', () => showStep(current + 1, true));
-button('next').addEventListener('click', () => showStep(current + 1, true));
-button('prev').addEventListener('click', () => showStep(current - 1, true));
-button('install').addEventListener('click', () => void install());
-button('again').addEventListener('click', () => {
-  manual = true;
-  showPage(false);
-  device.focus();
-});
-setPlatform(platform);
-showPage(false);
-get('basic').hidden = true;
+window.addEventListener('hashchange', route);
+route();
 
-if (!embed) {
-  button('desktop-install').addEventListener('click', () => {
-    setPlatform(detectClient);
-    if (!button('install').hidden) void install();
-    else device.focus();
-  });
-  button('phone-link').addEventListener('click', () => {
-    get('phone-title').textContent = 'Open on your phone';
-    get('phone-copy').textContent =
-      'Point your phone’s camera at the code. Tap the link to see the steps for your browser.';
-  });
-  button('share').addEventListener('click', async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'PWA Guide', url });
-        return;
-      } catch (error) {
-        if (error instanceof Error && error.name === 'AbortError') return;
-      }
+if ('serviceWorker' in navigator) {
+  const offline = async () => {
+    try {
+      await navigator.serviceWorker.register('/sw.js');
+      await navigator.serviceWorker.ready;
+      if ('caches' in window && (await caches.match('/')))
+        get('offline').textContent = 'This guide is saved for offline use.';
+    } catch {
+      /* Private browsers may disallow storage. */
     }
-    get('phone-title').textContent = 'Share this guide';
-    get('phone-copy').textContent = 'Copy the link or let someone scan the code with their phone.';
-    openDialog('phone');
-  });
-  if ('serviceWorker' in navigator) {
-    const offline = async () => {
-      try {
-        await navigator.serviceWorker.register('/sw.js');
-        await navigator.serviceWorker.ready;
-        if ('caches' in window && (await caches.match('/')))
-          get('offline').textContent = 'This guide is saved for offline use.';
-      } catch {
-        /* A private browser may disallow storage. Instructions still work. */
-      }
-    };
-    void offline();
-  }
+  };
+  void offline();
 }

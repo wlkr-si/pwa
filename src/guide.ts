@@ -1,220 +1,224 @@
-import { type Toolbar, type Platform, browsers, isAppleMobile, isMobile } from './device';
-import type { Icon } from './icons';
+import { type Platform, browsers, isAppleMobile, isMobile } from './device';
+import { type Icon, icon } from './icons';
+import {
+  type AppleLayout,
+  type Guide,
+  appleGuide,
+  bar,
+  connector,
+  finish,
+  idBlock,
+  lead,
+  list,
+  picture,
+  pill,
+  ring,
+  row,
+  underline,
+} from './scene';
 
-export type Step = {
-  title: string;
-  hint: string;
-  icon?: Icon;
-  menu?: Toolbar;
-};
-export type Guide = {
-  title: [string, string];
-  steps: [Step, Step, Step];
-  help: string[];
-  intro?: string;
-  recovery?: boolean;
-};
-
-const phoneTitle: [string, string] = ['Add to your', 'Home Screen'];
-const computerTitle: [string, string] = ['Install on', 'your computer'];
-const androidHelp = [
-  'Use a regular tab. Private tabs and browsers inside other apps often hide the install option.',
-  'If you see Open instead, look for the app on your phone. A shortcut may still open in a browser tab.',
-];
-
-export function instructions(
-  { device, browser }: Platform,
-  embedded: boolean,
-  toolbar: Toolbar,
-  legacyChrome: boolean,
-): Guide {
-  const name = browsers[browser];
-  const where = embedded ? 'the site’s address' : 'pwa.wlkr.si';
-  const apple = isAppleMobile(device);
-  if (browser === 'other' || browser === 'inapp') {
-    const target = apple ? 'Safari' : 'Chrome';
-    const inside = browser === 'inapp';
-    return {
-      title: ['Open in', target],
-      intro: inside
-        ? 'The browser inside this app may hide install options.'
-        : `For the easiest setup, use ${target}.`,
-      recovery: true,
-      steps: [
-        {
-          title: inside ? 'Open the app’s menu' : 'Copy the link',
-          icon: inside ? 'more' : 'copy',
-          hint: inside ? 'Look for three dots or a Share button.' : `Copy ${where}.`,
-        },
-        {
-          title: inside ? 'Choose Open in browser' : `Open ${target}`,
-          icon: inside ? 'external' : undefined,
-          hint: inside
-            ? `Or copy the link and paste it into ${target}.`
-            : 'Paste the link into the address bar.',
-        },
-        {
-          title: apple ? 'Tap Share' : isMobile(device) ? 'Open the browser menu' : 'Choose Install',
-          icon: apple ? 'share' : isMobile(device) ? 'dots' : 'install',
-          hint: apple
-            ? 'Choose Add to Home Screen, then Add.'
-            : isMobile(device)
-              ? 'Look for Install or Add to Home screen.'
-              : 'Use the install icon in the address bar.',
-        },
-      ],
-      help: [
-        `Open ${where} directly in ${target}. Then come back to this guide in that browser.`,
-        'Already there? Choose your browser from the list above the steps.',
-      ],
-    };
-  }
-  if (apple) {
-    const menu = browser === 'safari' && device === 'iphone' && toolbar !== 'share' ? toolbar : undefined;
-    let share: string;
-    if (browser === 'safari')
-      share =
-        device === 'ipad'
-          ? 'Look in the toolbar at the top of Safari.'
-          : menu
-            ? 'If Safari shows Share, tap it directly.'
-            : 'Look for the square with an up arrow.';
-    else if (browser === 'chrome') share = 'It’s on the right of the address bar.';
-    else share = `Look in the toolbar or open the ${name} menu.`;
-    return {
-      title: phoneTitle,
-      steps: [
-        { title: menu ? 'Tap the menu, then Share' : 'Tap Share', icon: 'share', menu, hint: share },
-        {
-          title: 'Tap Add to Home Screen',
-          icon: 'add',
-          hint: 'Scroll down or tap View More to find it.',
-        },
-        { title: 'Tap Add', hint: 'Leave Open as Web App on if it appears.' },
-      ],
-      help: [
-        browser === 'safari'
-          ? 'Tap the page menu or the three dots beside the address, then Share. Some Safari layouts show Share directly.'
-          : `If Share is missing, open ${where} in Safari. Older iPhones and iPads require Safari.`,
-        'In the share menu, tap View More if it appears. If Add to Home Screen is still missing, scroll to Edit Actions and add it.',
-        'After tapping Add, look for the icon on your Home Screen.',
-      ],
-    };
-  }
-  if (device === 'android') {
-    if (browser === 'samsung')
-      return {
-        title: phoneTitle,
-        steps: [
-          {
-            title: 'Tap the install icon',
-            icon: 'download',
-            hint: 'Look in the address bar in Samsung Internet.',
-          },
-          { title: 'Confirm the installation', hint: 'Choose Install or Add when prompted.' },
-          { title: 'Open the app', icon: 'apps', hint: 'Look on your Apps screen or Home screen.' },
-        ],
-        help: [
-          'No install icon? Open the three-line menu and try Add page to, then Home screen. This may add a shortcut.',
-          ...androidHelp,
-        ],
-      };
-    if (browser === 'firefox')
-      return {
-        title: phoneTitle,
-        steps: [
-          { title: 'Open the menu', icon: 'dots', hint: 'Tap the three dots beside the address.' },
-          { title: 'Tap Install', icon: 'install', hint: 'You may see Add to Home screen instead.' },
-          { title: 'Tap Add automatically', hint: 'Or drag the icon where you want it.' },
-        ],
-        help: ['If Firefox shows a Save section, check there for Add to Home screen.', ...androidHelp],
-      };
-    if (browser === 'edge' || browser === 'brave')
-      return {
-        title: phoneTitle,
-        steps: [
-          {
-            title: `Open the ${name} menu`,
-            icon: browser === 'edge' ? 'menu' : 'dots',
-            hint: 'Look in the browser toolbar.',
-          },
-          {
-            title: 'Look for Install',
-            icon: 'add',
-            hint:
-              browser === 'edge'
-                ? 'It may say Add to phone or Add to Home screen.'
-                : 'It may say Add to Home screen.',
-          },
-          { title: 'Confirm your choice', hint: 'Tap Install or Add to finish.' },
-        ],
-        help: [`If this option is missing, open ${where} in Chrome.`, ...androidHelp],
-      };
-    return {
-      title: phoneTitle,
-      steps: [
-        { title: 'Open the menu', icon: 'dots', hint: 'Tap the three dots next to the address bar.' },
-        {
-          title: legacyChrome ? 'Add to Home screen' : 'Install and create shortcut',
-          icon: 'phoneInstall',
-          hint: legacyChrome
-            ? 'It may say Install and create shortcut.'
-            : 'Or choose Add to Home screen if shown.',
-        },
-        { title: 'Tap Install', hint: 'Confirm if Chrome asks again.' },
-      ],
-      help: [
-        'If Chrome shows Install app in the menu, tap it directly. If you only see Create shortcut, that saves a link.',
-        ...androidHelp,
-      ],
-    };
-  }
-  if (browser === 'safari')
-    return {
-      title: ['Add to', 'your Dock'],
-      steps: [
-        { title: 'Open the File menu', hint: 'Look in the menu bar at the top of your Mac.' },
-        { title: 'Choose Add to Dock', icon: 'add', hint: 'You can also find it under Share.' },
-        { title: 'Click Add', hint: 'Then open the app from your Dock.' },
-      ],
-      help: ['Add to Dock requires macOS Sonoma 14 or later. On an older Mac, try Chrome.'],
-    };
-  if (browser === 'firefox' && device === 'windows')
-    return {
-      title: ['Pin to your', 'taskbar'],
-      steps: [
-        { title: 'Find the web apps button', icon: 'install', hint: 'Look on the right of the address bar.' },
-        { title: 'Click the button', hint: 'The site opens in a separate window.' },
-        { title: 'Choose Yes if asked', hint: 'Keep the app pinned to your taskbar.' },
-      ],
-      help: ['If the web apps button is missing, try updating Firefox or open this site in Edge.'],
-    };
-  if (browser === 'firefox')
-    return {
-      title: ['Open in', 'Chrome'],
-      intro: 'Firefox on this computer may not offer installation.',
-      recovery: true,
-      steps: [
-        { title: 'Copy the link', icon: 'copy', hint: `Copy ${where}.` },
-        { title: 'Open Chrome', hint: 'Paste the link into the address bar.' },
-        { title: 'Click the install icon', icon: 'install', hint: 'Confirm by clicking Install.' },
-      ],
-      help: ['On a Mac with macOS Sonoma or later, Safari also offers File, then Add to Dock.'],
-    };
+function openElsewhere({ device, browser }: Platform): Guide {
+  const safari = isAppleMobile(device);
+  const app = safari ? 'Safari' : 'Chrome';
+  const inside = browser === 'inapp';
+  const title = `Open in ${app}`;
+  const copy = inside ? 'Open the app’s menu' : 'Copy this page’s link';
+  const first = inside ? 'Look for three dots or Share.' : `Paste the link in ${app}’s address bar.`;
   return {
-    title: device === 'mac' ? ['Install on', 'your Mac'] : computerTitle,
-    steps: [
-      { title: 'Find the install icon', icon: 'install', hint: 'Look on the right of the address bar.' },
-      { title: 'Click the icon', hint: `${name} will ask you to confirm.` },
-      { title: 'Click Install', hint: 'The app opens in its own window.' },
-    ],
+    title,
+    copy: true,
+    glance:
+      lead(
+        `Open in ${underline(app)}`,
+        inside ? 'This app may hide install options.' : 'This browser may hide install options.',
+      ) +
+      connector +
+      picture(
+        `<b>${copy}</b>`,
+        inside
+          ? list(row('copy', 'Copy link') + row('external', 'Open in browser', true))
+          : bar(icon('lock'), icon('refresh')),
+      ) +
+      `<p class="pg-note">${inside ? `Or copy the link and paste it in ${app}.` : first}</p>`,
+    frames: [],
     help: [
-      browser === 'edge'
-        ? 'Open Settings and more, then More tools, Apps, and Install this site as an app.'
-        : browser === 'chrome'
-          ? 'Open the three-dot menu. Under Cast, save, and share, choose Install page as app.'
-          : 'Open the main browser menu and look for Install. You can also try Chrome.',
-      'Use a regular window. If the app is already installed, the browser may offer to open it instead.',
+      [
+        'copy',
+        'How do I switch browsers?',
+        `Copy the link. Open ${app}, tap the address bar, paste and open the page. Then use the install button there.`,
+      ],
+      ['globe', `I’m already in ${app}`, 'Choose the browser name above and switch to the one you’re using.'],
     ],
   };
+}
+
+function android({ browser }: Platform, legacy: boolean): Guide {
+  const samsung = browser === 'samsung';
+  const firefox = browser === 'firefox';
+  const edge = browser === 'edge';
+  const iconName = samsung ? 'download' : edge ? 'menu' : 'dots';
+  const menu = samsung ? 'Install' : 'Menu';
+  const first = samsung ? 'Look in the address bar.' : `In ${browsers[browser]}’s toolbar`;
+  const action =
+    browser === 'chrome'
+      ? legacy
+        ? 'Add to Home screen'
+        : 'Install and create shortcut'
+      : edge
+        ? 'Add to phone'
+        : firefox
+          ? 'Install'
+          : 'Install app';
+  const alt = samsung
+    ? 'Or open the menu and choose Add page to, then Home screen.'
+    : legacy && browser === 'chrome'
+      ? 'It may say Install and create shortcut.'
+      : 'It may say Add to Home screen.';
+  const confirm = firefox ? 'Add automatically' : 'Install';
+  const chrome = browser === 'chrome';
+  const end = firefox
+    ? 'Or drag the icon onto your Home screen.'
+    : chrome
+      ? 'Then Add to home screen if asked.'
+      : 'Confirm again if asked.';
+  const art = list(
+    chrome && legacy
+      ? row('find', 'Find in page') +
+          row('translate', 'Translate…') +
+          row('phoneInstall', action, true) +
+          row('computer', 'Desktop site')
+      : row('star', 'Bookmarks') + row('download', 'Downloads') + row('phoneInstall', action, true),
+  );
+  const confirmArt = confirmCard(firefox ? 'Add to Home screen' : 'Install app', confirm, chrome);
+  return {
+    title: 'Add to Home screen',
+    glance:
+      lead(`Tap ${icon(iconName)} ${underline(menu)}`, first) +
+      connector +
+      picture(
+        samsung ? '<b>Confirm</b> in the browser' : `Choose <b>${action}</b>`,
+        samsung ? confirmArt : art,
+      ) +
+      `<p class="pg-note">${alt}</p>` +
+      (samsung ? '' : `${connector + finish(`Tap ${pill(confirm)}`)}<p class="pg-note">${end}</p>`),
+    frames: [
+      { label: menu, title: `Tap ${menu}`, note: first, art: bar(icon('home'), ring(iconName)) },
+      ...(samsung ? [] : [{ label: 'Menu item', title: action, note: alt, art }]),
+      {
+        label: 'Confirm',
+        title: `Tap ${confirm}`,
+        note: chrome ? 'Confirm the app name.' : end,
+        art: confirmArt,
+      },
+      ...(chrome
+        ? [
+            {
+              label: 'Home screen',
+              title: 'Add to home screen',
+              note: 'Only if Android asks.',
+              art:
+                '<div class="pg-android-add pg-card"><b>Chrome</b>' +
+                idBlock +
+                '<div><span>Cancel</span><span class="pg-target">Add to home screen</span></div></div>',
+            },
+          ]
+        : []),
+    ],
+    help: [
+      [
+        'phoneInstall',
+        'I can’t find Install',
+        `${samsung ? alt : 'If you see Install app, tap it directly.'} Use a regular browser tab. Private tabs and browsers inside apps may hide Install.`,
+      ],
+      [
+        'apps',
+        'Where did my app go?',
+        'Check your Home screen and your apps. If Android asks where to put the icon, choose Add to home screen or drag the icon into place.',
+      ],
+      [
+        'external',
+        'I only see Create shortcut',
+        'A shortcut saves a link. Some sites can only open in the browser. If you see Open, check your apps first.',
+      ],
+    ],
+  };
+}
+
+function confirmCard(title: string, button: string, chrome = false) {
+  return `<div class="pg-dialog-art pg-card${chrome ? ' pg-android-prompt' : ''}"><b>${title}</b>${idBlock}<div>Cancel <span class="pg-target">${pill(button)}</span></div></div>`;
+}
+
+function desktop({ browser }: Platform): Guide {
+  const safari = browser === 'safari';
+  const firefox = browser === 'firefox';
+  const start = safari ? 'File' : firefox ? 'Web apps' : 'Install';
+  const first = safari ? 'In Safari’s menu bar' : `In ${browsers[browser]}’s address bar`;
+  const name = safari ? 'Add to Dock' : firefox ? 'Pin to taskbar' : 'Install app';
+  const button = safari ? 'Add' : firefox ? 'Yes' : 'Install';
+  const iconName: Icon = safari ? 'add' : 'install';
+  const art = safari
+    ? list(row('tabs', 'New Window') + row('download', 'Save As…') + row('add', 'Add to Dock…', true))
+    : bar(icon('left'), icon('dots'), `<span class="pg-domain" dir="auto"></span>${ring('install')}`);
+  const result = safari
+    ? 'Open it from your Dock.'
+    : firefox
+      ? 'Keep the app on your taskbar.'
+      : 'The app opens in its own window.';
+  const hint = safari
+    ? 'Choose Share, then Add to Dock. This requires macOS Sonoma 14 or later.'
+    : browser === 'edge'
+      ? 'Open Settings and more, then More tools, Apps and Install this site as an app.'
+      : firefox
+        ? 'Try updating Firefox or open this site in Edge.'
+        : 'Open the three-dot menu. Under Cast, save, and share, choose Install page as app.';
+  return {
+    title: name,
+    glance:
+      lead(`Click ${safari ? '' : icon(iconName)} ${underline(start)}`, first) +
+      connector +
+      picture(safari ? 'Choose <b>Add to Dock</b>' : 'Look for the install icon', art) +
+      connector +
+      finish(`Click ${pill(button)}${firefox ? ' if asked' : ''}`) +
+      `<p class="pg-note">${result}</p>`,
+    frames: [
+      {
+        label: start,
+        title: `Click ${start}`,
+        note: first,
+        art: safari
+          ? '<div class="pg-menubar pg-card">Safari <span class="pg-target">File</span> Edit View History</div>'
+          : art,
+      },
+      ...(safari
+        ? [{ label: 'Dock', title: 'Choose Add to Dock', note: 'Look in the File menu.', art }]
+        : []),
+      {
+        label: button,
+        title: `Click ${button}${firefox ? ' if asked' : ''}`,
+        note: result,
+        art: confirmCard(name, button),
+      },
+    ],
+    help: [
+      [iconName, `I don’t see ${safari ? name : start}`, hint],
+      [
+        'apps',
+        'The app is already installed',
+        'Check your apps. The browser may also offer to open the app instead.',
+      ],
+    ],
+  };
+}
+
+export function instructions(platform: Platform, layout: AppleLayout, legacy: boolean): Guide {
+  const { browser, device } = platform;
+  if (
+    browser === 'inapp' ||
+    browser === 'other' ||
+    (browser === 'firefox' && !isMobile(device) && device !== 'windows')
+  )
+    return openElsewhere(platform);
+  if (isAppleMobile(device)) return appleGuide(platform, layout);
+  if (device === 'android') return android(platform, legacy);
+  return desktop(platform);
 }

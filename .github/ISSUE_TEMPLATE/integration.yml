@@ -1,0 +1,33 @@
+name: Report an integration problem
+description: Something broke while adding the button or guide to a site.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use a small public example or a sanitized snippet. Keep private addresses, tokens, account data and production logs out of the report.
+  - type: dropdown
+    id: mode
+    attributes:
+      label: How did you add the guide?
+      options:
+        - Hosted button
+        - Existing button with data-pwa-install
+        - Self-hosted file
+        - Instructions-only iframe
+        - Guide website
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Browser, OS and framework if relevant
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: Include the expected result, what actually happened and the smallest snippet that shows it.
+    validations:
+      required: true

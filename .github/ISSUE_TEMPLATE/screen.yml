@@ -1,0 +1,73 @@
+name: Report a browser screen
+description: Show us a working install, a missing button or a different menu.
+title: "[Screen] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Anyone can help.** Name the device and browser in the title. Report one path per issue, even if it worked.
+
+        This is public. Use a blank page or [PWA Guide](https://pwa.wlkr.si/) to reproduce the steps. Never upload an entire Share sheet with contacts, faces, messages, addresses or tabs.
+  - type: input
+    id: device
+    attributes:
+      label: Device and operating system
+      description: Include the OS version if known.
+      placeholder: iPhone 16, iOS 18.0
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser or app
+      description: Include its version if known. If you opened a link inside an app, name that app too.
+      placeholder: Chrome 133
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where did you try it?
+      options:
+        - Physical phone or tablet
+        - Computer
+        - iOS Simulator
+        - Android Emulator
+        - Browser device emulation
+        - Other or unknown
+    validations:
+      required: true
+  - type: textarea
+    id: path
+    attributes:
+      label: What did you tap and what appeared?
+      description: Use the exact words or describe the symbol. Which menu opened first? Did you need another tap or a swipe?
+      placeholder: I tapped Share, then the down arrow near Copy. That revealed Add to Home Screen.
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: What happened next?
+      options:
+        - The icon opened the app in its own window
+        - The icon opened a browser tab
+        - An icon appeared but I have not opened it
+        - I could not find an action
+        - Install failed or the app did not open
+        - I stopped before installing
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Optional cropped screenshot or recording
+      description: Show just the menu or button. Remove names, contacts, faces, notifications, tabs and private links before uploading. A description alone is helpful.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I checked that this public report contains no personal or private information.
+          required: true

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#e6eccf">
+    <meta name="application-name" content="Orchard">
+    <meta name="apple-mobile-web-app-title" content="Orchard">
+    <title>Orchard</title>
+    <link rel="icon" href="./192.png">
+    <link rel="apple-touch-icon" href="./192.png">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <style>
+      body { margin: 0; background: #e6eccf; text-align: center; color: #203825; font: 18px/1.4 system-ui, sans-serif }
+      main { padding: 13vh 14px 30px }
+      img { border-radius: 22%; box-shadow: 0 8px 31px #22441118 }
+      h1 { margin: 14px 0 0; font-size: 54px; letter-spacing: -.068em; font-weight: 720 }
+      p { color: #536b42; margin: 0 auto 26px }
+      .app { display: none }
+      @media (display-mode: standalone) {
+        .web { display: none }
+        .app { display: block }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img width="82" height="82" src="./192.png" alt="">
+      <h1>Orchard</h1>
+      <p class="web">Your neighborhood garden.</p>
+      <p class="app">Opened from the Home Screen.</p>
+      <!-- The install button is this one line. -->
+      <script defer src="./install.js"></script>
+    </main>
+  </body>
+</html>

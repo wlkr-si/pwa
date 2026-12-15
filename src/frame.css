@@ -1,0 +1,16 @@
+@import "./panel.css";
+html,
+body {
+  margin: 0;
+  background: #fffefa;
+  color: #1c1c1a;
+  font:
+    16px / 1.4 system-ui,
+    sans-serif;
+}
+body {
+  overscroll-behavior: contain;
+}
+#guide:not(.pg) {
+  padding: 16px;
+}
