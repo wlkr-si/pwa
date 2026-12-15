@@ -1,0 +1,28 @@
+{
+  "name": "@wlkr-si/pwa",
+  "version": "1.0.0",
+  "description": "An installable guide to adding web apps to your Home Screen.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint src scripts public/sw.js",
+    "format": "biome format --write src scripts public/sw.js",
+    "verify": "npm run typecheck && npm run lint && npm run build",
+    "dev": "npm run build && wrangler dev --local",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@fontsource-variable/geist": "5.3.0",
+    "esbuild": "0.28.2",
+    "qrcode": "1.5.4",
+    "sharp": "0.35.6",
+    "typescript": "6.0.3",
+    "wrangler": "4.173.1"
+  }
+}

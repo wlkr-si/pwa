@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#fffefa">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="Learn how to install a website on your phone. Follow the pictures for your browser and try it with this guide.">
+    <title>PWA Guide</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- standalone:start -->
+    <link rel="canonical" href="https://pwa.wlkr.si/">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="PWA Guide">
+    <meta property="og:title" content="PWA Guide">
+    <meta property="og:description" content="Add a web app to your Home Screen. Try it right here.">
+    <meta property="og:image" content="https://pwa.wlkr.si/share.jpg">
+    <meta property="og:url" content="https://pwa.wlkr.si/">
+    <meta property="og:type" content="website">
+    <!-- standalone:end -->
+    <link rel="stylesheet" href="GUIDE_STYLE">
+    <script defer src="GUIDE_SCRIPT"></script>
+  </head>
+  <body>
+    <!-- standalone:start -->
+    <header class="frame bar">
+      <a class="brand" href="/"><img src="/icon.svg" width="40" height="40" alt="">PWA Guide</a>
+      <nav aria-label="Guide tools">
+        <button class="text-button" type="button" data-open="about">What’s a PWA?</button>
+        <button id="phone-link" class="quiet phone-link" type="button" data-open="phone"><span data-icon="qr"></span>Open on phone</button>
+      </nav>
+    </header>
+    <!-- standalone:end -->
+    <main id="main">
+      <article id="guide" class="guide" hidden>
+        <div class="intro">
+          <div class="pickers">
+            <label class="picker">
+              <span id="device-icon" aria-hidden="true"></span><span id="device-name" aria-hidden="true"></span>
+              <span data-icon="down"></span>
+              <select aria-label="Device" id="device"></select>
+            </label>
+            <label class="picker">
+              <span id="browser-icon" aria-hidden="true"></span><span id="browser-name" aria-hidden="true"></span>
+              <span data-icon="down"></span>
+              <select aria-label="Browser" id="browser"></select>
+            </label>
+          </div>
+          <h1 id="heading"></h1>
+          <p id="intro-copy"></p>
+          <div id="quick" hidden>
+            <button class="primary" id="install" type="button"><span data-icon="download"></span>Install PWA Guide</button>
+            <button class="primary" id="copy-address" type="button" hidden><span data-icon="copy"></span>Copy link</button>
+          </div>
+          <p class="notice" id="notice" role="status" tabindex="-1"></p>
+        </div>
+        <div class="instructions">
+          <ol id="steps" aria-label="Installation steps"></ol>
+          <button class="help text-button" data-open="help" type="button"><span data-icon="help"></span>Can’t find the option?</button>
+        </div>
+        <figure class="preview" id="preview" aria-label="Interactive example">
+          <button type="button" id="scene" class="scene" aria-describedby="demo-note"></button>
+          <figcaption class="sr-only" id="demo-note">This picture shows where to tap. Follow the steps in your own browser to install.</figcaption>
+          <div id="controls" class="controls">
+            <button type="button" aria-label="Previous picture" id="prev"><span data-icon="left"></span></button>
+            <span class="dots" aria-hidden="true"></span>
+            <button type="button" aria-label="Next picture" id="next"><span data-icon="right"></span></button>
+          </div>
+        </figure>
+        <span class="sr-only" role="status" id="progress"></span>
+      </article>
+      <section id="welcome" class="welcome" hidden>
+        <img src="/valley.webp" width="1296" height="432" alt="An orange parachute delivering a package to a mountain valley.">
+        <h1 id="welcome-title" tabindex="-1">You’re in the app!</h1>
+        <p id="welcome-copy">You just opened a website like an app.</p>
+        <p id="offline" role="status"></p>
+        <button class="primary" id="again" type="button">See the steps again<span data-icon="right"></span></button>
+      </section>
+      <section class="basic" id="basic">
+        <h1>Add to your Home Screen</h1>
+        <h2>iPhone or iPad</h2>
+        <p>In Safari, open Share. You may need to open the page menu first. Tap View More if it appears, then Add to Home Screen. Leave Open as Web App on if shown, then tap Add.</p>
+        <h2>Android</h2>
+        <p>In Chrome, open the three-dot menu. Choose Install and create shortcut or Add to Home screen, then Install.</p>
+        <p>If the pictures don’t load, check your connection and enable JavaScript.</p>
+      </section>
+    </main>
+    <!-- standalone:start -->
+    <footer class="frame bar">
+      <a href="https://wlkr.si" class="studio"><img src="/studio.svg" alt="Part of WLKR.SI" width="138" height="24"></a>
+      <div class="footer-actions">
+        <button type="button" class="text-button" id="desktop-install" hidden><span data-icon="download"></span><span id="desktop-label">Install here</span></button>
+        <button type="button" class="text-button" id="share" hidden><span data-icon="share"></span>Share guide</button>
+        <button type="button" class="text-button" data-open="embedding"><span data-icon="code"></span>Embed<span class="long"> guide</span></button>
+      </div>
+    </footer>
+    <dialog id="about" aria-labelledby="about-title">
+      <img class="about-art" src="/valley.webp" width="1296" height="432" alt="">
+      <h2 id="about-title">What’s a PWA?</h2>
+      <p>A progressive web app is a website you can install. It gets its own icon and can open in its own window.</p>
+      <p>This guide is one. Add it to your Home Screen and open it again, even when you’re offline.</p>
+      <button type="button" class="primary close">Got it</button>
+    </dialog>
+    <dialog id="phone" aria-labelledby="phone-title">
+      <h2 id="phone-title">Open on your phone</h2>
+      <p id="phone-copy">Point your phone’s camera at the code. Tap the link to see the steps for your browser.</p>
+      <img class="qr" src="/phone.svg" alt="QR code for https://pwa.wlkr.si/" width="216" height="216">
+      <button type="button" class="quiet wide" data-copy="url"><span data-icon="copy"></span>Copy pwa.wlkr.si</button>
+      <p class="result" role="status"></p>
+    </dialog>
+    <dialog id="embedding" aria-labelledby="embed-title">
+      <h2 id="embed-title">Embed the guide</h2>
+      <p>Paste this into your app’s HTML. Visitors see the steps for their browser without leaving your site.</p>
+      <textarea readonly spellcheck="false" rows="5" aria-label="Embed code" id="snippet">&lt;iframe src="https://pwa.wlkr.si/embed" title="How to install this app" width="100%" height="540" style="border:0" loading="lazy" referrerpolicy="no-referrer"&gt;&lt;/iframe&gt;</textarea>
+      <p class="small">Your site needs its own install setup. The guide shows instructions only.</p>
+      <button type="button" class="primary" data-copy="snippet"><span data-icon="copy"></span>Copy code</button>
+      <p class="result" role="status"></p>
+    </dialog>
+    <!-- standalone:end -->
+    <dialog id="help" aria-labelledby="help-title">
+      <h2 id="help-title">Can’t find the option?</h2>
+      <div id="layouts" hidden>
+        <p>Which button is beside the address?</p>
+        <div class="layout-options">
+          <button class="quiet" data-layout="pageMenu" type="button"><span data-icon="pageMenu"></span>Page Menu</button>
+          <button class="quiet" data-layout="more" type="button"><span data-icon="more"></span>More</button>
+          <button class="quiet" data-layout="share" type="button"><span data-icon="share"></span>Share</button>
+        </div>
+      </div>
+      <div id="help-copy"></div>
+      <button class="quiet wide close" id="reset" type="button">Use my browser</button>
+    </dialog>
+  </body>
+</html>
