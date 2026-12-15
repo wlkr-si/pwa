@@ -21,7 +21,7 @@ You can help with a phone and a few minutes. You don’t need to write code.
 
 ## Work on the code
 
-Use Node.js 24 or newer. Fork the repo, create a branch, run `npm ci` and `npm run dev`. No Cloudflare credentials are required. Rebuild after source edits.
+Use Node.js 24 or newer. Fork the repo, create a branch, run `npm ci` and `npm run dev`. No Cloudflare credentials are required. Restart `npm run dev` after source edits.
 
 | Change | Start here |
 | --- | --- |

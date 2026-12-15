@@ -133,7 +133,7 @@ function android({ browser }: Platform, legacy: boolean): Guide {
       [
         'apps',
         'Where did my app go?',
-        'Check your Home screen and your apps. If Android asks where to put the icon, choose Add to home screen or drag the icon into place.',
+        'If Android asks, tap Add to home screen or drag the icon into place. Check your Home screen and apps before installing again. You could get a second icon.',
       ],
       [
         'external',

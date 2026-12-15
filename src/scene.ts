@@ -171,6 +171,11 @@ export function appleGuide({ device, browser }: Platform, layout: AppleLayout): 
         'I don’t see the switch',
         'If there’s no Open as Web App switch, tap Add. Look for the new icon on your Home Screen.',
       ],
+      [
+        'home',
+        'I already tapped Add',
+        'Go to your Home Screen and look for the app’s icon. A browser tab can still show Install. Adding it again can create a second icon.',
+      ],
     ],
   };
 }

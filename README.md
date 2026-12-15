@@ -75,7 +75,7 @@ These are simulator and emulator captures. [See the devices, versions, and launc
 
 ## Develop
 
-Use Node.js 24 or newer. Run `npm ci` and `npm run dev`. Open the local address printed by Wrangler. Try `/`, `/button`, `/embed` and `/contribute`. Run `npm run build` after editing the source.
+Use Node.js 24 or newer. Run `npm ci` and `npm run dev`. Open the local address printed by Wrangler. Try `/`, `/button`, `/embed` and `/contribute`. Restart `npm run dev` after editing the source so the local server picks up the new filenames.
 
 For a separate host, unzip `dist/example.zip` into an empty folder and run `python3 -m http.server 8080 --bind 127.0.0.1` there. Open http://127.0.0.1:8080/ to try your local single-file build. Swap its script tag for the hosted snippet to check the live frame. No deployment credentials are needed.
 

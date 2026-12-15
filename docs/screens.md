@@ -26,6 +26,12 @@ Orchard is a local example with its own manifest, icon and launch address. The g
 
 Chrome 133 used **Add to Home screen** in its browser menu. [Google’s current Android instructions](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=en) use **Install and create shortcut**. The guide offers both labels. A shortcut can open in a browser tab.
 
+## When the app already has an icon
+
+On a second visit to the same example in a regular tab, Safari on iOS 27 still offered Add to Home Screen. Chrome 133 on the Android emulator also offered Install again. Both let us add another icon and launch the app. In the standalone window the button was hidden. A second offer in a tab doesn’t tell you whether the first install worked.
+
+When reporting this case, note whether an icon existed **before** opening the tab and what happened when you opened the original icon. Avoid posting a screenshot of your entire Home Screen.
+
 ## Particularly useful reports
 
 - Chrome on a physical iPhone from View More through launch. Does the switch appear? What are the exact action labels?

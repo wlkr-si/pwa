@@ -142,7 +142,10 @@ let commit = 'local';
 try {
   const git = (...args) =>
     execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-  if (!git('status', '--porcelain')) commit = git('rev-parse', 'HEAD');
+  // An extracted source archive may be inside an unrelated Git checkout.
+  if (!git('rev-parse', '--show-prefix') && !git('status', '--porcelain')) {
+    commit = git('rev-parse', 'HEAD');
+  }
 } catch {
   /* Uncommitted local preview. */
 }
