@@ -1,7 +1,6 @@
 # PWA Guide
 
-[![Part of WLKR.SI](https://wlkr.si/brand/part-of-wlkr-si-light.svg#gh-light-mode-only)](https://wlkr.si)
-[![Part of WLKR.SI](https://wlkr.si/brand/part-of-wlkr-si-dark.svg#gh-dark-mode-only)](https://wlkr.si)
+[![Part of WLKR.SI](https://wlkr.si/badge.svg)](https://wlkr.si)
 
 One line adds an **Install app** button to your website. On a tap, it opens the browser’s own install prompt when available. Otherwise, it shows a short visual guide for that browser. Your app keeps its own name, icon and launch address.
 
