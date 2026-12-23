@@ -21,6 +21,7 @@
     <meta property="og:type" content="website">
     <link rel="stylesheet" href="GUIDE_STYLE">
     <script defer src="GUIDE_SCRIPT"></script>
+    <script type="module" src="/site-footer.js"></script>
   </head>
   <body>
     <header class="site-bar">
@@ -62,16 +63,15 @@
         <p>In Chrome, open the three-dot menu. Choose Install and create shortcut or Add to Home screen, then Install.</p>
       </section>
     </main>
-    <footer class="site-bar">
-      <a href="https://wlkr.si" class="studio"><img src="/studio.svg" alt="Part of WLKR.SI" width="127" height="22"></a>
+    <div class="site-bar more">
       <nav aria-label="More">
         <button class="text mobile-only" type="button" data-open="about">What’s a PWA?</button>
         <button class="text mobile-only" type="button" data-open="embed"><span data-icon="code"></span>Embed</button>
         <button class="text desktop-only" type="button" data-open="contribute">Report a screen</button>
-        <a class="text desktop-only" href="https://github.com/wlkr-si/pwa" rel="noreferrer">GitHub<span data-icon="external"></span></a>
         <button class="text desktop-only" data-open="phone" type="button"><span data-icon="qr"></span>Share guide</button>
       </nav>
-    </footer>
+    </div>
+    <wlkr-footer github="https://github.com/wlkr-si/pwa"></wlkr-footer>
     <dialog id="about" aria-labelledby="about-title">
       <img class="valley" src="/valley.webp" width="1296" height="432" alt="">
       <h2 id="about-title">What’s a PWA?</h2>

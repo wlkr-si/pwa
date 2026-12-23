@@ -1,7 +1,5 @@
 # PWA Guide
 
-[![Part of WLKR.SI](https://wlkr.si/badge.svg)](https://wlkr.si)
-
 One line adds an **Install app** button to your website. On a tap, it opens the browser’s own install prompt when available. Otherwise, it shows a short visual guide for that browser. Your app keeps its own name, icon and launch address.
 
 [Try the guide](https://pwa.wlkr.si/) · [Get the button](https://pwa.wlkr.si/button) · [Download a working example](https://pwa.wlkr.si/example.zip) · [Report a screen](https://pwa.wlkr.si/contribute)

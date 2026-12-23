@@ -285,15 +285,15 @@ main {
 .paper .pg-tools {
   margin-top: 29px;
 }
-footer.site-bar {
-  min-height: 80px;
-  border-top: 1px solid var(--stroke);
-}
-.studio {
+.more {
   min-height: 44px;
+  justify-content: center;
 }
-.studio img {
+wlkr-footer {
+  --wlkr-footer-above: 32px;
+  --wlkr-footer-below: 24px;
   display: block;
+  min-height: 106px;
 }
 .mobile-only {
   display: none;
@@ -575,24 +575,14 @@ dialog .wide {
   .paper .pg-tools {
     margin-top: 23px;
   }
-  footer.site-bar {
-    width: calc(100% - 32px);
-    max-width: 420px;
+  .more {
     margin-top: auto;
-    min-height: 64px;
   }
   .mobile-only {
     display: inline-flex;
   }
   .site-bar .text {
     font-size: 14px;
-  }
-  footer.site-bar nav {
-    gap: 18px;
-  }
-  .studio img {
-    width: 100px;
-    height: auto;
   }
   #welcome,
   #basic {
@@ -632,12 +622,6 @@ dialog .wide {
   }
 }
 @media (max-width: 354px) {
-  .studio img {
-    width: 80px;
-  }
-  footer.site-bar nav {
-    gap: 12px;
-  }
   .site-bar .text {
     font-size: 13px;
   }
