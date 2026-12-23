@@ -39,7 +39,7 @@ p,
 figure {
   margin: 0;
 }
-body {
+.screen {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -47,7 +47,7 @@ body {
     max(5vw, env(safe-area-inset-left));
 }
 @supports (height: 100svh) {
-  body {
+  .screen {
     min-height: 100svh;
   }
 }
@@ -286,14 +286,11 @@ main {
   margin-top: 29px;
 }
 .more {
-  min-height: 44px;
+  min-height: 80px;
   justify-content: center;
 }
 wlkr-footer {
-  --wlkr-footer-above: 32px;
-  --wlkr-footer-below: 24px;
-  display: block;
-  min-height: 106px;
+  --wlkr-footer-below: calc(24px + env(safe-area-inset-bottom));
 }
 .mobile-only {
   display: none;
@@ -518,7 +515,7 @@ dialog .wide {
   white-space: normal;
 }
 @media (max-width: 910px) {
-  body {
+  .screen {
     padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
   }
   #experience {
@@ -543,7 +540,7 @@ dialog .wide {
   }
 }
 @media (max-width: 755px) {
-  body {
+  .screen {
     padding-inline: max(0px, env(safe-area-inset-left)) max(0px, env(safe-area-inset-right));
   }
   header.site-bar,
