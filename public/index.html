@@ -24,52 +24,54 @@
     <script type="module" src="/site-footer.js"></script>
   </head>
   <body>
-    <header class="site-bar">
-      <a class="brand" href="/"><img src="/icon.svg" width="35" height="35" alt="">PWA Guide</a>
-      <nav aria-label="Guide tools">
-        <button class="text" type="button" data-open="about">What’s a PWA?</button>
-        <button class="solid" type="button" data-open="embed"><span data-icon="code"></span>Embed</button>
-      </nav>
-    </header>
-    <main>
-      <div id="experience" hidden>
-        <section id="intro">
-          <h1>Add to your <span>Home Screen<svg aria-hidden="true" viewBox="0 0 226 8" preserveAspectRatio="none"><path fill="currentColor" d="M1 5C52 0 174 -1 224 4C226 4 226 6 224 6C150 3 68 5 2 7Z"/></svg></span></h1>
-          <p>Try it with this guide. No app store needed.</p>
-          <img class="valley" src="/valley.webp" width="1296" height="432" alt="An orange parachute carrying a package into a mountain valley.">
-          <div class="handoff">
-            <button type="button" class="qr" data-open="phone" aria-label="Enlarge QR code"><img width="119" height="119" src="/phone.svg" alt=""></button>
-            <div>
-              <h2>Open on your phone</h2>
-              <p>Scan with your camera or visit <button id="copy-link" class="domain" type="button" aria-label="Copy pwa.wlkr.si">pwa.wlkr.si<span data-icon="copy"></span></button></p>
-              <button type="button" class="install-here" id="install-here"><span data-icon="download"></span><span id="install-label">Install on this computer</span></button>
+    <div class="screen">
+      <header class="site-bar">
+        <a class="brand" href="/"><img src="/icon.svg" width="35" height="35" alt="">PWA Guide</a>
+        <nav aria-label="Guide tools">
+          <button class="text" type="button" data-open="about">What’s a PWA?</button>
+          <button class="solid" type="button" data-open="embed"><span data-icon="code"></span>Embed</button>
+        </nav>
+      </header>
+      <main>
+        <div id="experience" hidden>
+          <section id="intro">
+            <h1>Add to your <span>Home Screen<svg aria-hidden="true" viewBox="0 0 226 8" preserveAspectRatio="none"><path fill="currentColor" d="M1 5C52 0 174 -1 224 4C226 4 226 6 224 6C150 3 68 5 2 7Z"/></svg></span></h1>
+            <p>Try it with this guide. No app store needed.</p>
+            <img class="valley" src="/valley.webp" width="1296" height="432" alt="An orange parachute carrying a package into a mountain valley.">
+            <div class="handoff">
+              <button type="button" class="qr" data-open="phone" aria-label="Enlarge QR code"><img width="119" height="119" src="/phone.svg" alt=""></button>
+              <div>
+                <h2>Open on your phone</h2>
+                <p>Scan with your camera or visit <button id="copy-link" class="domain" type="button" aria-label="Copy pwa.wlkr.si">pwa.wlkr.si<span data-icon="copy"></span></button></p>
+                <button type="button" class="install-here" id="install-here"><span data-icon="download"></span><span id="install-label">Install on this computer</span></button>
+              </div>
             </div>
-          </div>
+          </section>
+          <section class="paper" aria-label="Install guide"><div id="guide"></div></section>
+        </div>
+        <section id="welcome" hidden>
+          <img class="valley" src="/valley.webp" width="1296" height="432" alt="An orange parachute carrying a package into a mountain valley.">
+          <h1 id="welcome-title" tabindex="-1">You’re in the app!</h1>
+          <p id="welcome-copy">You opened a website just like an app.</p>
+          <p id="offline" role="status"></p>
+          <button class="solid" id="again" type="button">Show the guide<span data-icon="right"></span></button>
         </section>
-        <section class="paper" aria-label="Install guide"><div id="guide"></div></section>
+        <section id="basic">
+          <h1>Add to your Home Screen</h1>
+          <h2>iPhone or iPad</h2>
+          <p>Tap Share in your browser. You may need to open Page Menu or More first. Tap View More if shown, then swipe up to Add to Home Screen. Leave Open as Web App on if shown and tap Add.</p>
+          <h2>Android</h2>
+          <p>In Chrome, open the three-dot menu. Choose Install and create shortcut or Add to Home screen, then Install.</p>
+        </section>
+      </main>
+      <div class="site-bar more">
+        <nav aria-label="More">
+          <button class="text mobile-only" type="button" data-open="about">What’s a PWA?</button>
+          <button class="text mobile-only" type="button" data-open="embed"><span data-icon="code"></span>Embed</button>
+          <button class="text desktop-only" type="button" data-open="contribute">Report a screen</button>
+          <button class="text desktop-only" data-open="phone" type="button"><span data-icon="qr"></span>Share guide</button>
+        </nav>
       </div>
-      <section id="welcome" hidden>
-        <img class="valley" src="/valley.webp" width="1296" height="432" alt="An orange parachute carrying a package into a mountain valley.">
-        <h1 id="welcome-title" tabindex="-1">You’re in the app!</h1>
-        <p id="welcome-copy">You opened a website just like an app.</p>
-        <p id="offline" role="status"></p>
-        <button class="solid" id="again" type="button">Show the guide<span data-icon="right"></span></button>
-      </section>
-      <section id="basic">
-        <h1>Add to your Home Screen</h1>
-        <h2>iPhone or iPad</h2>
-        <p>Tap Share in your browser. You may need to open Page Menu or More first. Tap View More if shown, then swipe up to Add to Home Screen. Leave Open as Web App on if shown and tap Add.</p>
-        <h2>Android</h2>
-        <p>In Chrome, open the three-dot menu. Choose Install and create shortcut or Add to Home screen, then Install.</p>
-      </section>
-    </main>
-    <div class="site-bar more">
-      <nav aria-label="More">
-        <button class="text mobile-only" type="button" data-open="about">What’s a PWA?</button>
-        <button class="text mobile-only" type="button" data-open="embed"><span data-icon="code"></span>Embed</button>
-        <button class="text desktop-only" type="button" data-open="contribute">Report a screen</button>
-        <button class="text desktop-only" data-open="phone" type="button"><span data-icon="qr"></span>Share guide</button>
-      </nav>
     </div>
     <wlkr-footer github="https://github.com/wlkr-si/pwa"></wlkr-footer>
     <dialog id="about" aria-labelledby="about-title">
